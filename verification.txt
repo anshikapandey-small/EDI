@@ -1,0 +1,196 @@
+Python 3.12.16, OpenCV 4.11.0, NumPy 2.3.5, scikit-learn 1.8.0
+$ python generate_test_data.py
+Wrote 30 enrollment images, 20 known test images and 30 impostor images.
+Saved test_people_overview.png (5 rows, 6 enrollment images per row).
+
+
+Verified distinct JPG hashes: 30 enrollment, 50 test, no overlap.
+$ python enroll.py
+Detector: yunet | Recognizer: sface
+Person              Used  Skipped
+Alice                  6        0
+Bob                    6        0
+Charlie                6        0
+Diana                  6        0
+Ethan                  6        0
+Saved 30 samples for 5 people to records/sface_yunet.npz
+
+
+$ python evaluate.py
+Detector: yunet | Recognizer: sface
+Threshold 0.45 | N=50 | accuracy 100.0% | FAR 0.0% | FRR 0.0%
+Rows = actual, columns = predicted
+actual          Alice      Bob  Charlie    Diana    Ethan  unknown NO_SINGLE_FACE
+Alice               4        0        0        0        0        0        0
+Bob                 0        4        0        0        0        0        0
+Charlie             0        0        4        0        0        0        0
+Diana               0        0        0        4        0        0        0
+Ethan               0        0        0        0        4        0        0
+unknown             0        0        0        0        0       30        0
+Threshold  Accuracy     FAR     FRR
+    0.250     52.0%   80.0%    0.0%
+    0.300     74.0%   43.3%    0.0%
+    0.350     90.0%   16.7%    0.0%
+    0.400    100.0%    0.0%    0.0%
+    0.450    100.0%    0.0%    0.0%
+    0.500    100.0%    0.0%    0.0%
+    0.550    100.0%    0.0%    0.0%
+    0.600     98.0%    0.0%    5.0%
+    0.650     96.0%    0.0%   10.0%
+    0.700     96.0%    0.0%   10.0%
+    0.750     92.0%    0.0%   20.0%
+    0.800     92.0%    0.0%   20.0%
+Exploratory threshold: 0.45 (highest accuracy, then lowest FAR, then closest to configured threshold).
+
+
+$ python recognize.py --image test_images/Alice/orl_00_06.jpg --output example_match.jpg
+Detector: yunet | Recognizer: sface
+MATCH: Alice (0.704)
+ACCESS: MATCH FOUND | faces=1
+
+
+$ python recognize.py --image test_images/unknown/orl_05_06.jpg --output example_unknown.jpg
+Detector: yunet | Recognizer: sface
+UNKNOWN
+NO MATCH IN RECORDS | faces=1
+
+
+$ python recognize.py --video /tmp/face_demo.avi --headless --stride 2 --log /tmp/tmpuwp8maif/face_verify.csv --save-unknown /tmp/tmpuwp8maif/face_verify_unknown
+Detector: yunet | Recognizer: sface
+Processed 25 video frames.
+
+
+Video with two faces, five empty frames and swapped positions: verified two Alice match events and two unknown snapshots.
+$ python enroll.py --backend lbph --detector yunet
+Detector: yunet | Recognizer: lbph
+Person              Used  Skipped
+Alice                  6        0
+Bob                    6        0
+Charlie                6        0
+Diana                  6        0
+Ethan                  6        0
+Saved 30 samples for 5 people to records/lbph_yunet.npz
+
+
+$ python evaluate.py --backend lbph --detector yunet
+Detector: yunet | Recognizer: lbph
+Threshold 45 | N=50 | accuracy 88.0% | FAR 3.3% | FRR 25.0%
+Rows = actual, columns = predicted
+actual          Alice      Bob  Charlie    Diana    Ethan  unknown NO_SINGLE_FACE
+Alice               2        0        0        0        0        2        0
+Bob                 0        4        0        0        0        0        0
+Charlie             0        0        2        0        0        2        0
+Diana               0        0        0        3        0        1        0
+Ethan               0        0        0        0        4        0        0
+unknown             0        0        0        1        0       29        0
+Threshold  Accuracy     FAR     FRR
+   30.000     62.0%    0.0%   95.0%
+   35.000     68.0%    0.0%   80.0%
+   40.000     78.0%    0.0%   55.0%
+   45.000     88.0%    3.3%   25.0%
+   50.000     52.0%   66.7%   15.0%
+   55.000     44.0%   83.3%    5.0%
+   60.000     40.0%   90.0%    5.0%
+   65.000     36.0%   96.7%    0.0%
+   70.000     36.0%   96.7%    0.0%
+   75.000     36.0%   96.7%    0.0%
+   80.000     36.0%   96.7%    0.0%
+   85.000     36.0%   96.7%    0.0%
+   90.000     36.0%   96.7%    0.0%
+   95.000     34.0%  100.0%    0.0%
+  100.000     34.0%  100.0%    0.0%
+  105.000     34.0%  100.0%    0.0%
+  110.000     34.0%  100.0%    0.0%
+Exploratory threshold: 45 (highest accuracy, then lowest FAR, then closest to configured threshold).
+
+
+$ python enroll.py --backend lbph --detector haar
+Detector: haar | Recognizer: lbph
+Person              Used  Skipped
+Alice                  6        0
+  WARNING skipped Bob/orl_01_01.jpg: 0 faces
+  WARNING skipped Bob/orl_01_03.jpg: 0 faces
+  WARNING skipped Bob/orl_01_04.jpg: 0 faces
+Bob                    3        3
+Charlie                6        0
+Diana                  6        0
+Ethan                  6        0
+Saved 27 samples for 5 people to records/lbph_haar.npz
+
+
+$ python evaluate.py --backend lbph --detector haar
+Detector: haar | Recognizer: lbph
+Warning: unknown/orl_06_09.jpg: unreadable or 0 faces
+Threshold 65 | N=50 | accuracy 74.0% | FAR 0.0% | FRR 60.0%
+Rows = actual, columns = predicted
+actual          Alice      Bob  Charlie    Diana    Ethan  unknown NO_SINGLE_FACE
+Alice               0        0        0        0        0        4        0
+Bob                 0        2        0        0        0        2        0
+Charlie             0        0        0        0        0        4        0
+Diana               0        0        0        3        0        1        0
+Ethan               0        0        0        0        3        1        0
+unknown             0        0        0        0        0       29        1
+Threshold  Accuracy     FAR     FRR
+   30.000     58.0%    0.0%  100.0%
+   35.000     58.0%    0.0%  100.0%
+   40.000     60.0%    0.0%   95.0%
+   45.000     62.0%    0.0%   90.0%
+   50.000     64.0%    0.0%   85.0%
+   55.000     72.0%    0.0%   65.0%
+   60.000     72.0%    0.0%   65.0%
+   65.000     74.0%    0.0%   60.0%
+   70.000     72.0%    6.7%   50.0%
+   75.000     60.0%   30.0%   40.0%
+   80.000     46.0%   53.3%   35.0%
+   85.000     46.0%   63.3%   15.0%
+   90.000     32.0%   90.0%    5.0%
+   95.000     30.0%   93.3%    5.0%
+  100.000     30.0%   93.3%    5.0%
+  105.000     28.0%   96.7%    5.0%
+  110.000     28.0%   96.7%    5.0%
+Exploratory threshold: 65 (highest accuracy, then lowest FAR, then closest to configured threshold).
+
+
+$ python enroll.py --backend sface --detector haar
+Detector: haar | Recognizer: sface
+Person              Used  Skipped
+Alice                  6        0
+  WARNING skipped Bob/orl_01_01.jpg: 0 faces
+  WARNING skipped Bob/orl_01_03.jpg: 0 faces
+  WARNING skipped Bob/orl_01_04.jpg: 0 faces
+Bob                    3        3
+Charlie                6        0
+Diana                  6        0
+Ethan                  6        0
+Saved 27 samples for 5 people to records/sface_haar.npz
+
+
+$ python evaluate.py --backend sface --detector haar
+Detector: haar | Recognizer: sface
+Warning: unknown/orl_06_09.jpg: unreadable or 0 faces
+Threshold 0.7 | N=50 | accuracy 94.0% | FAR 0.0% | FRR 10.0%
+Rows = actual, columns = predicted
+actual          Alice      Bob  Charlie    Diana    Ethan  unknown NO_SINGLE_FACE
+Alice               3        0        0        0        0        1        0
+Bob                 0        3        0        0        0        1        0
+Charlie             0        0        4        0        0        0        0
+Diana               0        0        0        4        0        0        0
+Ethan               0        0        0        0        4        0        0
+unknown             0        0        0        0        0       29        1
+Threshold  Accuracy     FAR     FRR
+    0.250     40.0%   96.7%    0.0%
+    0.300     40.0%   96.7%    0.0%
+    0.350     38.0%   96.7%    5.0%
+    0.400     38.0%   96.7%    5.0%
+    0.450     38.0%   96.7%    5.0%
+    0.500     40.0%   93.3%    5.0%
+    0.550     42.0%   86.7%   10.0%
+    0.600     66.0%   46.7%   10.0%
+    0.650     86.0%   13.3%   10.0%
+    0.700     94.0%    0.0%   10.0%
+    0.750     86.0%    0.0%   30.0%
+    0.800     78.0%    0.0%   50.0%
+Exploratory threshold: 0.7 (highest accuracy, then lowest FAR, then closest to configured threshold).
+
+
+No webcam was available. Live camera, GUI and keypress capture untested.
